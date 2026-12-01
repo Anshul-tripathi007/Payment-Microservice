@@ -1,9 +1,14 @@
-process.loadEnvFile(); // loads .env into process.env
+// load .env when it exists (local dev); on Render the variables come from the dashboard
+try {
+  process.loadEnvFile();
+} catch (err) {
+  if (err.code !== 'ENOENT') throw err;
+}
 const emailService=require('./src/service/emailService')
 
 const app = require('./src/app');
 const connectToDB = require('./src/db')
-const PORT = Number(process.env.SERVER_PORT);
+const PORT = Number(process.env.PORT || process.env.SERVER_PORT || 3000);
 
 app.listen(PORT, () => {
   console.log(`Payment service running on port ${PORT}`);
