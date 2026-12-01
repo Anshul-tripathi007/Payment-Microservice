@@ -1,0 +1,738 @@
+{
+  "info": {
+    "name": "Payment Service",
+    "description": "Run top to bottom. Tokens and account ids are saved automatically into collection variables.\n\nSystem user: systemUser can only be set in the database. After running \"Register System User\", set systemUser: true on that user in MongoDB before running the Initial Funds folder.\n\nThe API reads the token cookie before the Authorization header, so every request clears cookies first.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// clear cookies so only the Authorization header decides who is calling",
+          "pm.cookies.jar().clear(pm.request.url.toString(), () => {});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "password",
+      "value": "secret123"
+    },
+    {
+      "key": "anshulEmail",
+      "value": "anshul@example.com"
+    },
+    {
+      "key": "akshatEmail",
+      "value": "akshat@example.com"
+    },
+    {
+      "key": "systemEmail",
+      "value": "system@example.com"
+    },
+    {
+      "key": "anshulToken",
+      "value": ""
+    },
+    {
+      "key": "akshatToken",
+      "value": ""
+    },
+    {
+      "key": "systemToken",
+      "value": ""
+    },
+    {
+      "key": "anshulAccount1",
+      "value": ""
+    },
+    {
+      "key": "anshulAccount2",
+      "value": ""
+    },
+    {
+      "key": "akshatAccount",
+      "value": ""
+    },
+    {
+      "key": "systemAccount",
+      "value": ""
+    },
+    {
+      "key": "negIdemKey",
+      "value": ""
+    },
+    {
+      "key": "negIdemTxnId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Login",
+      "item": [
+        {
+          "name": "Login Anshul",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "if (pm.response.code === 200) pm.collectionVariables.set('anshulToken', pm.response.json().token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{anshulEmail}}\",\n  \"password\": \"{{password}}\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Login Akshat",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "if (pm.response.code === 200) pm.collectionVariables.set('akshatToken', pm.response.json().token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{akshatEmail}}\",\n  \"password\": \"{{password}}\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Login System User",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "if (pm.response.code === 200) pm.collectionVariables.set('systemToken', pm.response.json().token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{systemEmail}}\",\n  \"password\": \"{{password}}\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Users & Accounts",
+      "item": [
+        {
+          "name": "Register Anshul",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('user registered (201)', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('anshulToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"anshul\",\n  \"email\": \"{{anshulEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Registers anshul and saves the JWT into {{anshulToken}}."
+          }
+        },
+        {
+          "name": "Create Anshul Account 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('account created (201)', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('anshulAccount1', pm.response.json().account._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anshulToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account",
+                "register"
+              ]
+            },
+            "description": "Creates an account and saves its id into {{anshulAccount1}}."
+          }
+        },
+        {
+          "name": "Create Anshul Account 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('account created (201)', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('anshulAccount2', pm.response.json().account._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anshulToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account",
+                "register"
+              ]
+            },
+            "description": "Creates an account and saves its id into {{anshulAccount2}}."
+          }
+        },
+        {
+          "name": "Register Akshat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('user registered (201)', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('akshatToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"akshat\",\n  \"email\": \"{{akshatEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Registers akshat and saves the JWT into {{akshatToken}}."
+          }
+        },
+        {
+          "name": "Create Akshat Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('account created (201)', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('akshatAccount', pm.response.json().account._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{akshatToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account",
+                "register"
+              ]
+            },
+            "description": "Creates an account and saves its id into {{akshatAccount}}."
+          }
+        },
+        {
+          "name": "Register System User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('user registered (201)', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('systemToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"system\",\n  \"email\": \"{{systemEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Registers system and saves the JWT into {{systemToken}}. Then set systemUser: true on this user in the database."
+          }
+        },
+        {
+          "name": "Create System Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('account created (201)', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('systemAccount', pm.response.json().account._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{systemToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account",
+                "register"
+              ]
+            },
+            "description": "Creates an account and saves its id into {{systemAccount}}."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Initial Funds (system)",
+      "item": [
+        {
+          "name": "Fund Anshul Account 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('transaction completed (201)', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{systemToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/transaction/system/initial-funds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transaction",
+                "system",
+                "initial-funds"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"toAccount\": \"{{anshulAccount1}}\",\n  \"amount\": 10000,\n  \"idempotencyKey\": \"{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Moves money from the system account into the target account. Requires a user with systemUser: true."
+          }
+        },
+        {
+          "name": "Fund Anshul Account 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('transaction completed (201)', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{systemToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/transaction/system/initial-funds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transaction",
+                "system",
+                "initial-funds"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"toAccount\": \"{{anshulAccount2}}\",\n  \"amount\": 5000,\n  \"idempotencyKey\": \"{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Moves money from the system account into the target account. Requires a user with systemUser: true."
+          }
+        },
+        {
+          "name": "Fund Akshat Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('transaction completed (201)', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{systemToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/transaction/system/initial-funds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transaction",
+                "system",
+                "initial-funds"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"toAccount\": \"{{akshatAccount}}\",\n  \"amount\": 5000,\n  \"idempotencyKey\": \"{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Moves money from the system account into the target account. Requires a user with systemUser: true."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Transactions",
+      "item": [
+        {
+          "name": "Transfer Anshul to Akshat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('transaction completed (201)', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anshulToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/transaction/new",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transaction",
+                "new"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromAccount\": \"{{anshulAccount1}}\",\n  \"toAccount\": \"{{akshatAccount}}\",\n  \"amount\": 500,\n  \"idempotencyKey\": \"{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Sends 500 from Anshul Account 1 to Akshat Account."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Negative",
+      "description": "Error cases for every flow. Run after folders 0-3 so tokens and account ids are set. Each test checks the status code and the exact error message.\n\nTwo tests are expected to FAIL until the API is fixed:\n- Register > Malformed JSON body: the API returns an HTML error page with a stack trace instead of a JSON 400.\n- Transaction > Transfer to same account: the API accepts it (201) instead of rejecting it.",
+      "item": [
+        {
+          "name": "Register",
+          "item": [
+            {"name":"Missing all fields","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: name, email and password are required\", () => pm.expect(pm.response.json().message).to.eql(\"name, email and password are required\"));"]}}],"request":{"method":"POST","auth":{"type":"noauth"},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/auth/register","host":["{{baseUrl}}"],"path":["auth","register"]},"body":{"mode":"raw","raw":"{}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Missing name","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: name, email and password are required\", () => pm.expect(pm.response.json().message).to.eql(\"name, email and password are required\"));"]}}],"request":{"method":"POST","auth":{"type":"noauth"},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/auth/register","host":["{{baseUrl}}"],"path":["auth","register"]},"body":{"mode":"raw","raw":"{\n  \"email\": \"neg.user@example.com\",\n  \"password\": \"{{password}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Name is not a string","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: name, email and password are required\", () => pm.expect(pm.response.json().message).to.eql(\"name, email and password are required\"));"]}}],"request":{"method":"POST","auth":{"type":"noauth"},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/auth/register","host":["{{baseUrl}}"],"path":["auth","register"]},"body":{"mode":"raw","raw":"{\n  \"name\": 123,\n  \"email\": \"neg.user@example.com\",\n  \"password\": \"{{password}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Invalid email format","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: Please provide a valid email\", () => pm.expect(pm.response.json().message).to.eql(\"Please provide a valid email\"));"]}}],"request":{"method":"POST","auth":{"type":"noauth"},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/auth/register","host":["{{baseUrl}}"],"path":["auth","register"]},"body":{"mode":"raw","raw":"{\n  \"name\": \"neg\",\n  \"email\": \"not-an-email\",\n  \"password\": \"{{password}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Password too short","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: Password should contain at least 6 characters\", () => pm.expect(pm.response.json().message).to.eql(\"Password should contain at least 6 characters\"));"]}}],"request":{"method":"POST","auth":{"type":"noauth"},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/auth/register","host":["{{baseUrl}}"],"path":["auth","register"]},"body":{"mode":"raw","raw":"{\n  \"name\": \"neg\",\n  \"email\": \"neg.user@example.com\",\n  \"password\": \"123\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Duplicate email","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 422', () => pm.response.to.have.status(422));","pm.test(\"message: User already exists\", () => pm.expect(pm.response.json().message).to.eql(\"User already exists\"));"]}}],"request":{"method":"POST","auth":{"type":"noauth"},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/auth/register","host":["{{baseUrl}}"],"path":["auth","register"]},"body":{"mode":"raw","raw":"{\n  \"name\": \"anshul\",\n  \"email\": \"{{anshulEmail}}\",\n  \"password\": \"{{password}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Malformed JSON body","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test('error is returned as JSON, not an HTML page', () => pm.response.to.have.header('Content-Type', /application\\/json/));","pm.test('no stack trace in response', () => pm.expect(pm.response.text()).to.not.include('node_modules'));"]}}],"request":{"method":"POST","auth":{"type":"noauth"},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/auth/register","host":["{{baseUrl}}"],"path":["auth","register"]},"body":{"mode":"raw","raw":"{\"name\": \"neg\", \"email\": ","options":{"raw":{"language":"json"}}}}}
+          ]
+        },
+        {
+          "name": "Login",
+          "item": [
+            {"name":"Missing fields","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: Email and password are required\", () => pm.expect(pm.response.json().message).to.eql(\"Email and password are required\"));"]}}],"request":{"method":"POST","auth":{"type":"noauth"},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/auth/login","host":["{{baseUrl}}"],"path":["auth","login"]},"body":{"mode":"raw","raw":"{}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Unknown email","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 401', () => pm.response.to.have.status(401));","pm.test(\"message: Invalid email or password\", () => pm.expect(pm.response.json().message).to.eql(\"Invalid email or password\"));"]}}],"request":{"method":"POST","auth":{"type":"noauth"},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/auth/login","host":["{{baseUrl}}"],"path":["auth","login"]},"body":{"mode":"raw","raw":"{\n  \"email\": \"nobody.here@example.com\",\n  \"password\": \"{{password}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Wrong password","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 401', () => pm.response.to.have.status(401));","pm.test(\"message: Invalid email or password\", () => pm.expect(pm.response.json().message).to.eql(\"Invalid email or password\"));"]}}],"request":{"method":"POST","auth":{"type":"noauth"},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/auth/login","host":["{{baseUrl}}"],"path":["auth","login"]},"body":{"mode":"raw","raw":"{\n  \"email\": \"{{anshulEmail}}\",\n  \"password\": \"wrong-password\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Password is not a string","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: Email and password are required\", () => pm.expect(pm.response.json().message).to.eql(\"Email and password are required\"));"]}}],"request":{"method":"POST","auth":{"type":"noauth"},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/auth/login","host":["{{baseUrl}}"],"path":["auth","login"]},"body":{"mode":"raw","raw":"{\n  \"email\": \"{{anshulEmail}}\",\n  \"password\": 123456\n}","options":{"raw":{"language":"json"}}}}}
+          ]
+        },
+        {
+          "name": "Account",
+          "item": [
+            {"name":"No token","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 401', () => pm.response.to.have.status(401));","pm.test(\"message: Unauthorized access\", () => pm.expect(pm.response.json().message).to.eql(\"Unauthorized access\"));"]}}],"request":{"method":"POST","auth":{"type":"noauth"},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/account/register","host":["{{baseUrl}}"],"path":["account","register"]}}},
+            {"name":"Invalid token","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 401', () => pm.response.to.have.status(401));","pm.test(\"message: Unauthorized access\", () => pm.expect(pm.response.json().message).to.eql(\"Unauthorized access\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"invalid.jwt.token","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/account/register","host":["{{baseUrl}}"],"path":["account","register"]}}}
+          ]
+        },
+        {
+          "name": "Initial Funds",
+          "item": [
+            {"name":"No token","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 401', () => pm.response.to.have.status(401));","pm.test(\"message: Unauthorized access\", () => pm.expect(pm.response.json().message).to.eql(\"Unauthorized access\"));"]}}],"request":{"method":"POST","auth":{"type":"noauth"},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/system/initial-funds","host":["{{baseUrl}}"],"path":["transaction","system","initial-funds"]},"body":{"mode":"raw","raw":"{\n  \"toAccount\": \"{{anshulAccount1}}\",\n  \"amount\": 1,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Invalid token","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 401', () => pm.response.to.have.status(401));","pm.test(\"message: Unauthorized access\", () => pm.expect(pm.response.json().message).to.eql(\"Unauthorized access\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"invalid.jwt.token","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/system/initial-funds","host":["{{baseUrl}}"],"path":["transaction","system","initial-funds"]},"body":{"mode":"raw","raw":"{\n  \"toAccount\": \"{{anshulAccount1}}\",\n  \"amount\": 1,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Normal user cannot fund","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 403', () => pm.response.to.have.status(403));","pm.test(\"message: Forbidden: system user access only\", () => pm.expect(pm.response.json().message).to.eql(\"Forbidden: system user access only\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{anshulToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/system/initial-funds","host":["{{baseUrl}}"],"path":["transaction","system","initial-funds"]},"body":{"mode":"raw","raw":"{\n  \"toAccount\": \"{{anshulAccount1}}\",\n  \"amount\": 1,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Missing fields","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: toAccount, amount, idempotencyKey are required\", () => pm.expect(pm.response.json().message).to.eql(\"toAccount, amount, idempotencyKey are required\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{systemToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/system/initial-funds","host":["{{baseUrl}}"],"path":["transaction","system","initial-funds"]},"body":{"mode":"raw","raw":"{}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Invalid toAccount id","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: Invalid toAccount\", () => pm.expect(pm.response.json().message).to.eql(\"Invalid toAccount\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{systemToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/system/initial-funds","host":["{{baseUrl}}"],"path":["transaction","system","initial-funds"]},"body":{"mode":"raw","raw":"{\n  \"toAccount\": \"abc123\",\n  \"amount\": 1,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"toAccount does not exist","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: Invalid from or to account\", () => pm.expect(pm.response.json().message).to.eql(\"Invalid from or to account\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{systemToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/system/initial-funds","host":["{{baseUrl}}"],"path":["transaction","system","initial-funds"]},"body":{"mode":"raw","raw":"{\n  \"toAccount\": \"000000000000000000000000\",\n  \"amount\": 1,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Negative amount","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: Amount must be a positive number\", () => pm.expect(pm.response.json().message).to.eql(\"Amount must be a positive number\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{systemToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/system/initial-funds","host":["{{baseUrl}}"],"path":["transaction","system","initial-funds"]},"body":{"mode":"raw","raw":"{\n  \"toAccount\": \"{{anshulAccount1}}\",\n  \"amount\": -100,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Amount as string","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: Amount must be a positive number\", () => pm.expect(pm.response.json().message).to.eql(\"Amount must be a positive number\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{systemToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/system/initial-funds","host":["{{baseUrl}}"],"path":["transaction","system","initial-funds"]},"body":{"mode":"raw","raw":"{\n  \"toAccount\": \"{{anshulAccount1}}\",\n  \"amount\": \"100\",\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Fund the system account itself","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: Can not fund the system account itself\", () => pm.expect(pm.response.json().message).to.eql(\"Can not fund the system account itself\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{systemToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/system/initial-funds","host":["{{baseUrl}}"],"path":["transaction","system","initial-funds"]},"body":{"mode":"raw","raw":"{\n  \"toAccount\": \"{{systemAccount}}\",\n  \"amount\": 1,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}}
+          ]
+        },
+        {
+          "name": "Transaction",
+          "item": [
+            {"name":"No token","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 401', () => pm.response.to.have.status(401));","pm.test(\"message: Unauthorized access\", () => pm.expect(pm.response.json().message).to.eql(\"Unauthorized access\"));"]}}],"request":{"method":"POST","auth":{"type":"noauth"},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/new","host":["{{baseUrl}}"],"path":["transaction","new"]},"body":{"mode":"raw","raw":"{\n  \"fromAccount\": \"{{anshulAccount1}}\",\n  \"toAccount\": \"{{akshatAccount}}\",\n  \"amount\": 1,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Invalid token","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 401', () => pm.response.to.have.status(401));","pm.test(\"message: Unauthorized access\", () => pm.expect(pm.response.json().message).to.eql(\"Unauthorized access\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"invalid.jwt.token","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/new","host":["{{baseUrl}}"],"path":["transaction","new"]},"body":{"mode":"raw","raw":"{\n  \"fromAccount\": \"{{anshulAccount1}}\",\n  \"toAccount\": \"{{akshatAccount}}\",\n  \"amount\": 1,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Missing fields","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: fromAccount, toAccount, amount, idempotencyKey are required\", () => pm.expect(pm.response.json().message).to.eql(\"fromAccount, toAccount, amount, idempotencyKey are required\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{anshulToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/new","host":["{{baseUrl}}"],"path":["transaction","new"]},"body":{"mode":"raw","raw":"{}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Missing idempotencyKey","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: fromAccount, toAccount, amount, idempotencyKey are required\", () => pm.expect(pm.response.json().message).to.eql(\"fromAccount, toAccount, amount, idempotencyKey are required\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{anshulToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/new","host":["{{baseUrl}}"],"path":["transaction","new"]},"body":{"mode":"raw","raw":"{\n  \"fromAccount\": \"{{anshulAccount1}}\",\n  \"toAccount\": \"{{akshatAccount}}\",\n  \"amount\": 1\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Invalid account id format","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: Invalid from or to account\", () => pm.expect(pm.response.json().message).to.eql(\"Invalid from or to account\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{anshulToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/new","host":["{{baseUrl}}"],"path":["transaction","new"]},"body":{"mode":"raw","raw":"{\n  \"fromAccount\": \"{{anshulAccount1}}\",\n  \"toAccount\": \"abc123\",\n  \"amount\": 1,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"toAccount does not exist","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: Invalid from or to account\", () => pm.expect(pm.response.json().message).to.eql(\"Invalid from or to account\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{anshulToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/new","host":["{{baseUrl}}"],"path":["transaction","new"]},"body":{"mode":"raw","raw":"{\n  \"fromAccount\": \"{{anshulAccount1}}\",\n  \"toAccount\": \"000000000000000000000000\",\n  \"amount\": 1,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Zero amount","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: fromAccount, toAccount, amount, idempotencyKey are required\", () => pm.expect(pm.response.json().message).to.eql(\"fromAccount, toAccount, amount, idempotencyKey are required\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{anshulToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/new","host":["{{baseUrl}}"],"path":["transaction","new"]},"body":{"mode":"raw","raw":"{\n  \"fromAccount\": \"{{anshulAccount1}}\",\n  \"toAccount\": \"{{akshatAccount}}\",\n  \"amount\": 0,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Negative amount","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: Amount must be a positive number\", () => pm.expect(pm.response.json().message).to.eql(\"Amount must be a positive number\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{anshulToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/new","host":["{{baseUrl}}"],"path":["transaction","new"]},"body":{"mode":"raw","raw":"{\n  \"fromAccount\": \"{{anshulAccount1}}\",\n  \"toAccount\": \"{{akshatAccount}}\",\n  \"amount\": -50,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Amount as string","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: Amount must be a positive number\", () => pm.expect(pm.response.json().message).to.eql(\"Amount must be a positive number\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{anshulToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/new","host":["{{baseUrl}}"],"path":["transaction","new"]},"body":{"mode":"raw","raw":"{\n  \"fromAccount\": \"{{anshulAccount1}}\",\n  \"toAccount\": \"{{akshatAccount}}\",\n  \"amount\": \"50\",\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Send from someone else's account","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 403', () => pm.response.to.have.status(403));","pm.test(\"message: You can only send money from your own account\", () => pm.expect(pm.response.json().message).to.eql(\"You can only send money from your own account\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{akshatToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/new","host":["{{baseUrl}}"],"path":["transaction","new"]},"body":{"mode":"raw","raw":"{\n  \"fromAccount\": \"{{anshulAccount1}}\",\n  \"toAccount\": \"{{akshatAccount}}\",\n  \"amount\": 1,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Insufficient balance","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));","pm.test(\"message: Insufficient balnce in the account\", () => pm.expect(pm.response.json().message).to.eql(\"Insufficient balnce in the account\"));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{anshulToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/new","host":["{{baseUrl}}"],"path":["transaction","new"]},"body":{"mode":"raw","raw":"{\n  \"fromAccount\": \"{{anshulAccount2}}\",\n  \"toAccount\": \"{{akshatAccount}}\",\n  \"amount\": 99999999,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Transfer to same account","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 400', () => pm.response.to.have.status(400));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{anshulToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/new","host":["{{baseUrl}}"],"path":["transaction","new"]},"body":{"mode":"raw","raw":"{\n  \"fromAccount\": \"{{anshulAccount1}}\",\n  \"toAccount\": \"{{anshulAccount1}}\",\n  \"amount\": 1,\n  \"idempotencyKey\": \"{{$guid}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Idempotency - first send","event":[{"listen":"prerequest","script":{"type":"text/javascript","exec":["// one fresh key per run, reused by the next request","pm.collectionVariables.set('negIdemKey', pm.variables.replaceIn('{{$guid}}'));"]}},{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 201', () => pm.response.to.have.status(201));","pm.test(\"message: Transaction completed successfully\", () => pm.expect(pm.response.json().message).to.eql(\"Transaction completed successfully\"));","if (pm.response.code === 201) pm.collectionVariables.set('negIdemTxnId', pm.response.json().transaction._id);"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{anshulToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/new","host":["{{baseUrl}}"],"path":["transaction","new"]},"body":{"mode":"raw","raw":"{\n  \"fromAccount\": \"{{anshulAccount1}}\",\n  \"toAccount\": \"{{akshatAccount}}\",\n  \"amount\": 1,\n  \"idempotencyKey\": \"{{negIdemKey}}\"\n}","options":{"raw":{"language":"json"}}}}},
+            {"name":"Idempotency - replay same key","event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('status 200', () => pm.response.to.have.status(200));","pm.test(\"message: Transaction already completed\", () => pm.expect(pm.response.json().message).to.eql(\"Transaction already completed\"));","pm.test('returns the original transaction, no new one', () => pm.expect(pm.response.json().transaction._id).to.eql(pm.collectionVariables.get('negIdemTxnId')));"]}}],"request":{"method":"POST","auth":{"type":"bearer","bearer":[{"key":"token","value":"{{anshulToken}}","type":"string"}]},"header":[{"key":"Content-Type","value":"application/json"}],"url":{"raw":"{{baseUrl}}/transaction/new","host":["{{baseUrl}}"],"path":["transaction","new"]},"body":{"mode":"raw","raw":"{\n  \"fromAccount\": \"{{anshulAccount1}}\",\n  \"toAccount\": \"{{akshatAccount}}\",\n  \"amount\": 1,\n  \"idempotencyKey\": \"{{negIdemKey}}\"\n}","options":{"raw":{"language":"json"}}}}}
+          ]
+        }
+      ]
+    }
+  ]
+}
